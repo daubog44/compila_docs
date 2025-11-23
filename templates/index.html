@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Go Doc Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #f3f4f6;
+            --bg-card: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --input-bg: #ffffff;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f172a; /* Slate 900 */
+            --bg-card: #1e293b; /* Slate 800 */
+            --text-main: #f8fafc; /* Slate 50 */
+            --text-muted: #94a3b8; /* Slate 400 */
+            --border-color: #334155; /* Slate 700 */
+            --primary-color: #6366f1; /* Indigo 500 */
+            --primary-hover: #818cf8; /* Indigo 400 */
+            --input-bg: #0f172a;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+
+        .container {
+            max-width: 768px;
+        }
+
+        .header-title {
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card-header {
+            background-color: transparent;
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            background-color: var(--input-bg);
+            border-color: var(--primary-color);
+            color: var(--text-main);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .input-group-text {
+            background-color: var(--bg-card);
+            border-color: var(--border-color);
+            color: var(--text-muted);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            border-radius: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+
+        .btn-theme-toggle {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            z-index: 100;
+            transition: transform 0.2s;
+        }
+        
+        .btn-theme-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        .form-text {
+            color: var(--text-muted);
+        }
+
+        hr {
+            border-color: var(--border-color);
+            opacity: 0.5;
+        }
+
+        /* Loading Spinner */
+        .spinner-overlay {
+            display: flex;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body>
+    <button class="btn-theme-toggle" id="themeToggle" title="Switch Theme">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <div class="container pt-5">
+        <div class="text-center mb-5">
+            <h1 class="header-title display-5 mb-2">Go Doc Analyzer</h1>
+            <p class="text-muted lead">Intelligent document processing powered by Gemini</p>
+        </div>
+
+        <div class="mb-4">
+            <label for="apiKey" class="form-label">Client Access Key</label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                <input type="password" class="form-control" id="apiKey" placeholder="Enter your access key...">
+            </div>
+            <div class="form-text">This key is required to authorize your requests to the server.</div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-robot me-2 text-primary"></i>
+                AI Analysis
+            </div>
+            <div class="card-body">
+                <form id="analyzeForm">
+                    <div class="mb-4">
+                        <label for="document" class="form-label">Upload Document</label>
+                        <input class="form-control" type="file" id="document" accept=".docx,.pdf" required>
+                        <div class="d-flex justify-content-between mt-1">
+                            <span class="form-text"><i class="far fa-file-word me-1"></i>.docx</span>
+                            <span class="form-text"><i class="far fa-file-pdf me-1"></i>.pdf</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="inputText" class="form-label">Context & Instructions</label>
+                        <textarea class="form-control" id="inputText" rows="5" placeholder="E.g., Fill out the address field with: 123 Main St..."></textarea>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-wand-magic-sparkles me-2"></i>Process Document
+                        </button>
+                    </div>
+                </form>
+                
+                <div id="analyzeResult" class="mt-4"></div>
+            </div>
+        </div>
+
+        <div class="accordion" id="configAccordion">
+            <div class="accordion-item" style="background-color: var(--bg-card); border-color: var(--border-color);">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseConfig" 
+                        style="background-color: var(--bg-card); color: var(--text-main); box-shadow: none;">
+                        <i class="fas fa-cog me-2"></i> Admin Configuration
+                    </button>
+                </h2>
+                <div id="collapseConfig" class="accordion-collapse collapse" data-bs-parent="#configAccordion">
+                    <div class="accordion-body">
+                        <form id="configForm">
+                            <div class="mb-3">
+                                <label for="newApiKey" class="form-label">New Server API Key</label>
+                                <input type="password" class="form-control" id="newApiKey" required>
+                            </div>
+                            <button type="submit" class="btn btn-outline-warning w-100">Update Server Key</button>
+                        </form>
+                        <div id="configResult" class="mt-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Theme Logic
+        const toggleBtn = document.getElementById('themeToggle');
+        const icon = toggleBtn.querySelector('i');
+        const html = document.documentElement;
+
+        function setTheme(theme) {
+            html.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            if(theme === 'dark') {
+                icon.className = 'fas fa-sun';
+            } else {
+                icon.className = 'fas fa-moon';
+            }
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 
+                           (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        setTheme(savedTheme);
+
+        toggleBtn.addEventListener('click', () => {
+            const current = html.getAttribute('data-theme');
+            setTheme(current === 'dark' ? 'light' : 'dark');
+        });
+
+        // App Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedKey = localStorage.getItem('api_key');
+            if (savedKey) document.getElementById('apiKey').value = savedKey;
+        });
+
+        document.getElementById('analyzeForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const apiKey = document.getElementById('apiKey').value;
+            const fileInput = document.getElementById('document');
+            const text = document.getElementById('inputText').value;
+            const resultDiv = document.getElementById('analyzeResult');
+
+            if (!apiKey) {
+                alert('Please enter your Client Access Key');
+                return;
+            }
+            if(fileInput.files.length === 0) {
+                alert('Please select a file');
+                return;
+            }
+
+            localStorage.setItem('api_key', apiKey);
+            
+            resultDiv.innerHTML = `
+                <div class="alert alert-info border-0 shadow-sm d-flex align-items-center" role="alert">
+                    <div class="spinner-border spinner-border-sm text-primary me-3" role="status"></div>
+                    <div>
+                        <strong>Processing...</strong><br>
+                        <small>Converting PDF, analyzing images with Gemini, and regenerating document.</small>
+                    </div>
+                </div>
+            `;
+
+            const formData = new FormData();
+            formData.append('document', fileInput.files[0]);
+            formData.append('input_text', text);
+
+            try {
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: { 'X-API-Key': apiKey },
+                    body: formData
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = "processed_document.pdf";
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    window.URL.revokeObjectURL(url);
+                    resultDiv.innerHTML = `<div class="alert alert-success border-0 shadow-sm"><i class="fas fa-check-circle me-2"></i>Success! Download starting...</div>`;
+                } else {
+                    let msg = response.statusText;
+                    try {
+                        const errText = await response.text();
+                         // Try parse JSON
+                        try {
+                             const jsonErr = JSON.parse(errText);
+                             msg = jsonErr.message || jsonErr.error || msg;
+                        } catch {
+                            if (errText) msg = errText;
+                        }
+                    } catch {}
+                    resultDiv.innerHTML = `<div class="alert alert-danger border-0 shadow-sm"><i class="fas fa-exclamation-circle me-2"></i>${msg}</div>`;
+                }
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="alert alert-danger border-0 shadow-sm"><i class="fas fa-exclamation-circle me-2"></i>Network Error: ${err.message}</div>`;
+            }
+        });
+
+        document.getElementById('configForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const apiKey = document.getElementById('apiKey').value;
+            const newKey = document.getElementById('newApiKey').value;
+            const resultDiv = document.getElementById('configResult');
+
+            if(!apiKey) return alert('Auth key required');
+
+            try {
+                const formData = new FormData();
+                formData.append('new_api_key', newKey);
+                const res = await fetch('/config', {
+                    method: 'POST',
+                    headers: { 'X-API-Key': apiKey },
+                    body: formData
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    resultDiv.innerHTML = `<div class="text-success small"><i class="fas fa-check"></i> ${data.message}</div>`;
+                    localStorage.setItem('api_key', newKey);
+                    document.getElementById('apiKey').value = newKey;
+                } else {
+                    resultDiv.innerHTML = `<div class="text-danger small">${data.message || res.statusText}</div>`;
+                }
+            } catch (err) {
+                resultDiv.innerHTML = `<div class="text-danger small">${err.message}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>
